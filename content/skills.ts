@@ -46,6 +46,16 @@ export const skills: SkillGroup[] = [
     ],
   },
   {
+    name: "AI agents",
+    key: "ai",
+    items: [
+      { name: "MCP servers", note: "tool annotations" },
+      { name: "Tool calling", note: "OpenAI-compatible" },
+      { name: "Agent evaluation & safety" },
+      { name: "Tool permission design", note: "read / mutate / destructive" },
+    ],
+  },
+  {
     name: "Data",
     key: "data",
     items: [{ name: "MongoDB" }, { name: "PostgreSQL" }, { name: "Oracle" }, { name: "Redis" }],
@@ -58,7 +68,12 @@ export const skills: SkillGroup[] = [
   {
     name: "Performance",
     key: "perf",
-    items: [{ name: "Latency optimisation" }, { name: "Throughput tuning" }, { name: "JMeter" }],
+    items: [{ name: "Latency optimisation" }, { name: "Throughput tuning" }, { name: "JMeter" }, { name: "Toxiproxy", note: "fault injection" }],
+  },
+  {
+    name: "Testing",
+    key: "test",
+    items: [{ name: "JUnit 5" }, { name: "Mockito" }, { name: "Testcontainers" }, { name: "pytest" }, { name: "GitHub Actions", note: "CI" }],
   },
   {
     name: "Foundations",

@@ -5,9 +5,9 @@ export const site: SiteConfig = {
   // It drives canonical URLs, the sitemap and Open Graph tags.
   // Can also be overridden at build time with NEXT_PUBLIC_SITE_URL.
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  title: "Khubaib Rahman — Backend Engineer",
+  title: "Khubaib Rahman — Backend Engineer · Java & AI Agents",
   description:
-    "Backend engineer at Jio Platforms building the distributed backend of a hybrid-cloud disaster-recovery platform — async workflow orchestration, event-driven systems and high-throughput APIs in Java, Spring Boot, Kafka and Go.",
+    "Backend engineer at Jio Platforms building distributed systems in Java, Spring Boot and Kafka — and AI agent tooling: MCP servers, tool calling and EventProof, a benchmark that tests whether AI agents can fix Kafka incidents without corrupting data.",
   keywords: [
     "Khubaib Rahman",
     "Backend Engineer",
@@ -15,7 +15,9 @@ export const site: SiteConfig = {
     "Java",
     "Spring Boot",
     "Kafka",
-    "Golang",
+    "AI Agents",
+    "MCP",
+    "LLM Evaluation",
     "Hybrid Cloud",
     "Workflow Orchestration",
     "Disaster Recovery",

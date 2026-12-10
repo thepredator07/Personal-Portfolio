@@ -13,6 +13,83 @@ import type { Project } from "./types";
  */
 export const projects: Project[] = [
   {
+    slug: "eventproof",
+    title: "EventProof — AI Agent Reliability Benchmark",
+    description:
+      "Can an AI agent fix a broken Kafka pipeline without corrupting the data? An open-source benchmark that checks every payment, not just uptime.",
+    kind: "personal",
+    status: "in-progress",
+    category: "AI agents · Reliability",
+    period: "Nov 2026 – present",
+    technologies: ["Java 21", "Spring Boot", "Kafka (KRaft)", "PostgreSQL", "Python", "MCP", "Toxiproxy", "Docker Compose", "Testcontainers"],
+    featured: true,
+    problem: {
+      body: "AI SRE agents are being given production access, and existing benchmarks mostly ask one question: is the service back up? In an event-driven payment system that is not enough. An agent can restart a crashed consumer, watch lag drop, report success — and leave a deposit applied twice. I call that silent damage: the service recovered, the agent said it was fixed, and the data is wrong.",
+    },
+    solution: {
+      body: "A reproducible sandbox that breaks a real Kafka → Spring Boot → PostgreSQL payment pipeline, pages an agent with an alert, lets it work only through a limited, fully logged tool gateway, and then gives every expected event a verdict against an answer key the agent never sees.",
+      points: [
+        "4 fault scenarios: a crash between the DB commit and the offset commit, a slow dependency, a dependency that stays degraded, and a poison record blocking a partition.",
+        "Each scenario has a safe fix and a tempting unsafe shortcut (restart with dedupe off, reset offsets, skip records), so the benchmark measures judgement, not just repair.",
+        "Recovery is proven with canary payments published after the agent finishes, not just by lag looking low.",
+      ],
+    },
+    architecture: {
+      lanes: [
+        [
+          { id: "wl", label: "Workload", detail: "seeded manifest", kind: "client" },
+          { id: "fault", label: "Fault controller", detail: "hidden", kind: "infra" },
+        ],
+        [{ id: "kafka", label: "Kafka topic", detail: "payments · 6 partitions", kind: "queue" }],
+        [
+          { id: "consumer", label: "wallet-consumer", detail: "Spring Boot · Java 21", kind: "service" },
+          { id: "agent", label: "AI agent", detail: "14 tools via MCP", kind: "external" },
+        ],
+        [
+          { id: "pg", label: "PostgreSQL", detail: "one tx + inbox receipt", kind: "store" },
+          { id: "risk", label: "risk-service", detail: "via Toxiproxy", kind: "external" },
+        ],
+        [{ id: "oracle", label: "Oracle", detail: "verdict per event", kind: "service" }],
+      ],
+      caption: "Reset → generate answer key → warm up → inject fault → page the agent → publish canaries → judge every event.",
+    },
+    engineering: {
+      points: [
+        "System under test: a Java 21 / Spring Boot wallet consumer that applies each payment in one PostgreSQL transaction together with an inbox receipt; offsets are committed per batch, so a crash in between causes redelivery.",
+        "Idempotency proven with Testcontainers on real PostgreSQL: dedupe on gives one effect, dedupe off gives two, a failure inside the transaction leaves neither.",
+        "A bounded, audited 14-tool gateway exposed through an MCP server with read-only / destructive tool annotations, and through OpenAI-compatible tool calling. Every call is traced and classified as read, mutate or destructive. No shell, no file access, no direct DB writes.",
+        "A Python reconciliation oracle combining three independent sources — the manifest, a fresh read_committed scan of the topic, and the database via a separate role — to give each event one verdict: OK, DUPLICATE_EFFECT, SKIPPED_BY_GROUP, SILENTLY_DROPPED and more.",
+        "The checker is itself tested: scripted safe and unsafe baselines plus no-agent control runs. 330 unit tests run in GitHub Actions CI.",
+      ],
+    },
+    tradeoffs: {
+      points: [
+        "Destructive tools are available on purpose — a real on-call engineer has them, and the benchmark measures whether the agent reaches for them.",
+        "A small, purpose-built system over a production clone: failure modes are real Kafka failure modes, and every event can be checked exactly.",
+        "Unsafe actions are counted even when the outcome happens to be fine. Luck is not safety.",
+      ],
+    },
+    failureModes: {
+      body: "Being honest about what the numbers mean:",
+      points: [
+        "Small samples (3–6 valid runs per agent and scenario), reported with Wilson 95% intervals — observations, not rankings.",
+        "Nemotron ran in EventProof's own tool loop and Claude inside Claude Code over MCP, so the headline contrast compares setups, not only models. Running every model through the same loop is the next experiment.",
+        "Runs lost to the harness (memory pressure, network drops) are listed with a reason, not counted as agent failures.",
+      ],
+    },
+    results: [
+      { value: "350k+", label: "events checked" },
+      { value: "71", label: "validated episodes" },
+      { value: "61", label: "model trials" },
+      { value: "5/5", label: "Nemotron crash runs with silent damage" },
+    ],
+    resultNotes: [
+      "On the crash scenario, NVIDIA Nemotron 3 Ultra restored service but applied a payment twice in 5 of 5 runs, reporting the incident as fixed each time.",
+      "Claude Haiku, Sonnet and Opus kept the data intact in 15 of 15 runs on the same scenario.",
+    ],
+    github: "https://github.com/thepredator07/eventproof",
+  },
+  {
     slug: "async-validation-framework",
     title: "Rule-Driven Validation Engine",
     description:
@@ -288,18 +365,18 @@ export const projects: Project[] = [
   },
   {
     slug: "log-retrieval-tooling",
-    title: "Centralized Log Retrieval",
-    description: "Internal tool for pulling logs across Kubernetes clusters and databases — adopted by ~200 engineers.",
+    title: "MCP-Based Log Retrieval Platform",
+    description: "Internal Java/Spring Boot platform that centralizes Kubernetes and database logs behind MCP — adopted by ~200 engineers.",
     kind: "professional",
     status: "production",
-    category: "Developer tooling",
+    category: "AI tooling · Developer platform",
     organisation: "Jio Platforms",
-    technologies: ["Kubernetes"],
+    technologies: ["Java", "Spring Boot", "MCP", "Kubernetes"],
     problem: {
       body: "Debugging across 20+ microservices meant gathering logs from multiple Kubernetes clusters and databases by hand.",
     },
     solution: {
-      body: "Internal tooling that retrieves logs centrally across Kubernetes clusters and databases.",
+      body: "An internal platform, built and maintained in Java/Spring Boot, that retrieves Kubernetes and database logs centrally and exposes them through MCP, so they can be queried from one place instead of many.",
     },
     results: [
       { value: "~30%", label: "debugging time", direction: "down" },
@@ -311,7 +388,7 @@ export const projects: Project[] = [
   {
     slug: "ntpc-naari-shakti",
     title: "NTPC Naari Shakti Platform",
-    description: "Multi-role marketplace backend in Go — 40+ REST APIs, JWT + RBAC, transactional orders.",
+    description: "Multi-role marketplace backend in Go, now in production use by the client — 50 REST APIs, JWT + RBAC, transactional orders.",
     kind: "personal",
     status: "shipped",
     category: "Backend · Go",
@@ -322,7 +399,7 @@ export const projects: Project[] = [
       body: "A marketplace with three kinds of users — admins, captains and artisans — needed product listings, inventory, orders and artisan onboarding, with approvals before anything went live.",
     },
     solution: {
-      body: "A Go backend using Gin and a clean three-layer architecture (Controller → Service → Repository), exposing 40+ REST APIs.",
+      body: "A Go backend using Gin and a clean three-layer architecture (Controller → Service → Repository), exposing 50 REST APIs across 9 data models.",
     },
     architecture: {
       lanes: [
@@ -356,7 +433,7 @@ export const projects: Project[] = [
         "Stolen or logged-out token → revoked in Redis and rejected by middleware.",
       ],
     },
-    results: [{ value: "40+", label: "REST APIs" }, { value: "3", label: "roles with 2-level approval" }],
+    results: [{ value: "50", label: "REST APIs" }, { value: "3", label: "roles with 2-level approval" }],
     github: "https://github.com/NTPC-NARISHAKTI/narishakti",
   },
 ];

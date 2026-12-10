@@ -9,7 +9,7 @@ export function Hero() {
   const rows: [string, React.ReactNode][] = [
     ["current", currentRole ? <>{currentRole.title} · <span className="text-fg">{currentRole.company}</span></> : profile.role],
     ["team", currentRole?.team ?? "—"],
-    ["experience", <>{experienceLabel()} <span className="text-dim">· since {since}</span></>],
+    ["experience", <>{experienceLabel()} <span className="text-dim">· since {formatMonth(profile.careerStart.slice(0, 7))}</span></>],
     ["location", profile.location],
   ];
 
@@ -100,7 +100,7 @@ export function Hero() {
 
         <div className="mt-12">
           <p className="mb-3 flex items-center gap-2 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-dim">
-            <StatusDot /> selected impact · {currentRole?.company}
+            <StatusDot /> selected impact
           </p>
           <MetricGrid metrics={profile.highlights} size="lg" />
         </div>
