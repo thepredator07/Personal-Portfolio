@@ -53,6 +53,7 @@ export const skills: SkillGroup[] = [
       { name: "Tool calling", note: "OpenAI-compatible" },
       { name: "Agent evaluation & safety" },
       { name: "Tool permission design", note: "read / mutate / destructive" },
+      { name: "Spring AI" },
     ],
   },
   {

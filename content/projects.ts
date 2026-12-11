@@ -393,7 +393,7 @@ export const projects: Project[] = [
     status: "shipped",
     category: "Backend · Go",
     period: "Mar 2026 – May 2026",
-    technologies: ["Go", "Gin", "GORM", "PostgreSQL", "Redis", "JWT", "Nginx", "Docker"],
+    technologies: ["Go", "Gin", "GORM", "PostgreSQL", "Redis", "JWT", "Nginx", "Docker", "Prometheus", "Grafana"],
     featured: true,
     problem: {
       body: "A marketplace with three kinds of users — admins, captains and artisans — needed product listings, inventory, orders and artisan onboarding, with approvals before anything went live.",
@@ -418,6 +418,7 @@ export const projects: Project[] = [
         "Controller–Service–Repository layering in Gin.",
         "JWT authentication with Redis-backed token revocation.",
         "Three-role RBAC (Admin, Captain, Artisan) with a two-level approval workflow enforced in Gin middleware.",
+        "Fixed 6 security vulnerabilities, including privilege escalation, a race condition and PII exposure.",
         "Transactional order processing with GORM for atomic inventory updates under concurrent requests.",
         "Docker + Nginx for production deployment.",
       ],
